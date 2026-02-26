@@ -34,10 +34,10 @@ class App():
 
         self.main_window = tk.Tk()
         self.colors: dict[str, str] = self.load_colors(script_dir)
-        self.song_path: (str | None) = None
-        self.song_obj: (Song | None) = None
+        self.song_path: Path | None = None
+        self.song_obj: Song | None = None
         self.new_song_data: dict[str, str] | None = None
-        self.save_folder: (str | None) = None
+        self.save_folder: Path| None = None
 
     def main(self) -> None:
         self.build_ui()
@@ -130,7 +130,7 @@ class App():
     def load_file(self) -> None:
         self.song_path = self.open_file_dialog()
         song_data = audio_tags = self.new_song_data = None
-        self.options_frame.update_selected_file(self.song_path)
+        self.options_frame.update_selected_file(str(self.song_path))
 
         if self.song_path:
             _, song_data, audio_tags = get_song_data(self.song_path)
@@ -224,9 +224,9 @@ class App():
             logger.warning("Please select a save folder!")
             return
 
-        new_path = os.path.join(self.save_folder, self.song_obj.filename)
+        new_path = self.save_folder / self.song_obj.filename
 
-        remux_song(file_path=str(self.song_obj.path), new_path=new_path)
+        remux_song(file_path=self.song_obj.path, new_path=new_path)
         logger.debug(f"Remuxed song created at {new_path}")
 
         image_data = self.image_frame.read_image_data()
@@ -240,7 +240,7 @@ class App():
             if image_type == "jpg":
                 image_type = "jpeg" 
 
-        set_tags(new_path, self.song_obj, image_type, image_data)
+        set_tags(str(new_path), self.song_obj, image_type, image_data)
         logger.debug("ID3v2 tags added")
 
         temp_hash = get_audio_hash(new_path)
@@ -257,7 +257,7 @@ class App():
 
         logger.info(f"Finished processing of {self.song_obj.filename}!")
 
-    def open_file_dialog(self) -> str | None:
+    def open_file_dialog(self) -> Path | None:
         """Opens a file selection dialog and returns the selected file path."""
 
         file_path = filedialog.askopenfilename(
@@ -270,7 +270,7 @@ class App():
         )
         if file_path:
             logger.debug(f"Selected file path: {file_path}")
-            return file_path
+            return Path(file_path)
         logger.debug("No file path selected")
 
     def folder_selection_dialog(self) -> None:
@@ -282,7 +282,7 @@ class App():
         )
         if folder_path:
             logger.debug(f"Selected folder path: {folder_path}")
-            self.save_folder = folder_path
+            self.save_folder = Path(folder_path)
         else:
             logger.debug("No folder path selected")
 
