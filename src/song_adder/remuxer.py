@@ -1,11 +1,12 @@
 import logging
 import subprocess
 import sys
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
 
-def remux_song(file_path: str, new_path: str) -> None:
+def remux_song(file_path: Path, new_path: Path) -> None:
 
     if sys.platform == "win32":
         # Windows-specific flag to hide the console

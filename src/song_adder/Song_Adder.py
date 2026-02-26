@@ -37,7 +37,7 @@ class App():
         self.song_path: Path | None = None
         self.song_obj: Song | None = None
         self.new_song_data: dict[str, str] | None = None
-        self.save_folder: str | None = None
+        self.save_folder: Path| None = None
 
     def main(self) -> None:
         self.build_ui()
@@ -224,9 +224,9 @@ class App():
             logger.warning("Please select a save folder!")
             return
 
-        new_path = os.path.join(self.save_folder, self.song_obj.filename)
+        new_path = self.save_folder / self.song_obj.filename
 
-        remux_song(file_path=str(self.song_obj.path), new_path=new_path)
+        remux_song(file_path=self.song_obj.path, new_path=new_path)
         logger.debug(f"Remuxed song created at {new_path}")
 
         image_data = self.image_frame.read_image_data()
@@ -240,7 +240,7 @@ class App():
             if image_type == "jpg":
                 image_type = "jpeg" 
 
-        set_tags(new_path, self.song_obj, image_type, image_data)
+        set_tags(str(new_path), self.song_obj, image_type, image_data)
         logger.debug("ID3v2 tags added")
 
         temp_hash = get_audio_hash(new_path)
@@ -282,7 +282,7 @@ class App():
         )
         if folder_path:
             logger.debug(f"Selected folder path: {folder_path}")
-            self.save_folder = folder_path
+            self.save_folder = Path(folder_path)
         else:
             logger.debug("No folder path selected")
 
