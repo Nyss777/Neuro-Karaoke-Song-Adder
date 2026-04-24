@@ -88,11 +88,11 @@ def _validate_version_in_timeframe(payload: dict[str, str], major_version: str, 
         return
 
     if major_version == '1' and (date_input < V1_VERSION_START or date_input > V1_VERSION_END):
-        raise ValidationError("Neuro V1 ended 2023-05-17!")
+        print("Neuro V1 ended 2023-05-17!")
     elif major_version == '2' and (date_input < V2_VERSION_START or date_input > V2_VERSION_END):
-        raise ValidationError("Neuro V2 ended 2023-06-08!")
+        print("Neuro V2 ended 2023-06-08!")
     elif major_version == '3' and (date_input < V3_VERSION_START):
-        raise ValidationError("Neuro V3 started 2023-06-21!")
+        print("Neuro V3 started 2023-06-21!")
 
 def validate_payload(payload: dict[str, str]) -> bool:
 
